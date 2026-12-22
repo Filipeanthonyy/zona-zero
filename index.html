@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZONA ZERO — Sobrevivência 3D Pós-Apocalíptica | Download Oficial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Oswald:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            charcoal: {
+              950: '#0a0b0a',
+              900: '#101210',
+              850: '#161916',
+              800: '#1d211d',
+              700: '#2a302a',
+            },
+            olive: {
+              900: '#2b3322',
+              700: '#465436',
+              500: '#657a4b',
+              400: '#7f995f',
+            },
+            alert: {
+              red: '#c9382b',
+              amber: '#d98a2b',
+            }
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Efeito de scanline e textura tática sutil */
+    .tactical-grid {
+      background-image:
+        linear-gradient(rgba(127, 153, 95, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(127, 153, 95, 0.04) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    .noise-overlay {
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+    @keyframes pulse-slow {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.9; }
+    }
+    .animate-pulse-slow {
+      animation: pulse-slow 3.5s ease-in-out infinite;
+    }
+    @keyframes float-ash {
+      0% { transform: translateY(0px) translateX(0px); opacity: 0; }
+      20% { opacity: 0.6; }
+      80% { opacity: 0.4; }
+      100% { transform: translateY(-120px) translateX(25px); opacity: 0; }
+    }
+    .ash-particle {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 9999px;
+      background: rgba(217, 138, 43, 0.55);
+      pointer-events: none;
+      animation: float-ash linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-charcoal-950 text-zinc-200 font-sans antialiased selection:bg-olive-700 selection:text-white overflow-x-hidden">
+
+  <!-- Navbar Fixa -->
+  <header id="navbar" class="fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-charcoal-950/80 backdrop-blur-md border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#topo" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-lg bg-olive-900/90 border border-olive-500/40 flex items-center justify-center shadow-lg shadow-black/40 group-hover:border-alert-amber/60 transition-colors">
+          <svg class="w-5 h-5 text-olive-400 group-hover:text-alert-amber transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="12" y1="3" x2="12" y2="7" />
+            <line x1="12" y1="17" x2="12" y2="21" />
+            <line x1="3" y1="12" x2="7" y2="12" />
+            <line x1="17" y1="12" x2="21" y2="12" />
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="leading-none">
+          <span class="font-display text-xl sm:text-2xl tracking-[0.12em] font-bold text-white">ZONA <span class="text-olive-400">ZERO</span></span>
+          <span class="block text-[10px] font-mono tracking-[0.25em] text-zinc-400 uppercase mt-0.5">Projeto Alpha</span>
+        </div>
+      </a>
+
+      <!-- Links Desktop -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-zinc-300">
+        <a href="#sobre" class="hover:text-white transition-colors">Sobre</a>
+        <a href="#recursos" class="hover:text-white transition-colors">Recursos</a>
+        <a href="#requisitos" class="hover:text-white transition-colors">Requisitos</a>
+        <a href="#atualizacoes" class="hover:text-white transition-colors">Atualizações</a>
+      </nav>
+
+      <!-- CTA + Menu Mobile -->
+      <div class="flex items-center gap-3">
+        <a href="#download" class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-olive-700 hover:bg-olive-500 text-white text-sm font-semibold tracking-wide transition-all shadow-lg shadow-olive-900/50 border border-olive-400/30">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+          </svg>
+          Baixar Agora
+        </a>
+        <button id="mobile-menu-btn" aria-label="Abrir menu" class="md:hidden p-2 rounded-lg bg-charcoal-800 border border-white/10 text-zinc-200 hover:text-white">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile Dropdown -->
+    <div id="mobile-menu" class="hidden md:hidden bg-charcoal-900/95 border-b border-white/10 px-4 pt-2 pb-5 space-y-2">
+      <a href="#sobre" class="block px-3 py-2.5 rounded-lg hover:bg-charcoal-800 text-zinc-200">Sobre</a>
+      <a href="#recursos" class="block px-3 py-2.5 rounded-lg hover:bg-charcoal-800 text-zinc-200">Recursos</a>
+      <a href="#requisitos" class="block px-3 py-2.5 rounded-lg hover:bg-charcoal-800 text-zinc-200">Requisitos</a>
+      <a href="#atualizacoes" class="block px-3 py-2.5 rounded-lg hover:bg-charcoal-800 text-zinc-200">Atualizações</a>
+      <a href="#download" class="block text-center mt-3 px-4 py-3 rounded-lg bg-olive-700 hover:bg-olive-500 text-white font-semibold">Baixar Agora</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="topo" class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden tactical-grid">
+    <!-- Fundo Atmosférico em Gradiente + Canvas de Névoa/Silhueta -->
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(70,84,54,0.28),_rgba(10,11,10,0.92)_62%,#0a0b0a_100%)]"></div>
+    <div class="absolute inset-0 noise-overlay opacity-70"></div>
+    <canvas id="hero-canvas" class="absolute inset-0 w-full h-full opacity-45 pointer-events-none"></canvas>
+    <div id="ash-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Conteúdo Hero -->
+    <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center py-16">
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-charcoal-850/90 border border-alert-amber/30 text-alert-amber text-xs font-mono tracking-wider uppercase mb-6">
+        <span class="w-2 h-2 rounded-full bg-alert-red animate-pulse-slow"></span>
+        Acesso Antecipado • Build v0.1.0 Alpha Disponível
+      </div>
+
+      <h1 class="font-display text-5xl sm:text-7xl lg:text-8xl font-bold tracking-[0.06em] uppercase text-white leading-[0.95] drop-shadow-[0_10px_25px_rgba(0,0,0,0.85)]">
+        Sobreviva à <span class="text-olive-400">Zona Zero</span>
+      </h1>
+
+      <p class="mt-6 max-w-2xl mx-auto text-base sm:text-lg lg:text-xl text-zinc-300 leading-relaxed">
+        Um jogo de <strong class="text-white font-semibold">sobrevivência 3D pós-apocalíptico</strong> em mundo aberto. Explore cidades abandonadas, colete suprimentos escassos, gerencie fome e temperatura e enfrente hordas de infectados onde cada bala conta.
+      </p>
+
+      <!-- Botões Hero -->
+      <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#download" class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 rounded-xl bg-olive-700 hover:bg-olive-500 text-white font-semibold text-base tracking-wide border border-olive-400/40 shadow-2xl shadow-olive-900/60 transition-all hover:-translate-y-0.5">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+          </svg>
+          <span class="text-left leading-tight">
+            <span class="block">Baixar para Windows</span>
+            <span class="block text-[11px] font-mono text-olive-100/80 font-normal">v0.1.0 Alpha • ~1.8 GB (64-bit)</span>
+          </span>
+        </a>
+
+        <button id="open-trailer-btn" class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-xl bg-charcoal-850/90 hover:bg-charcoal-800 text-zinc-100 font-medium text-base border border-white/15 transition-all hover:-translate-y-0.5">
+          <svg class="w-5 h-5 text-alert-amber" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          Ver Trailer & Detalhes
+        </button>
+      </div>
+
+      <!-- Indicadores Rápidos -->
+      <div class="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto">
+        <div class="p-4 rounded-xl bg-charcoal-900/80 border border-white/5 backdrop-blur-sm">
+          <div class="font-display text-2xl text-white tracking-wider">16 km²</div>
+          <div class="text-xs font-mono text-zinc-400 uppercase mt-1">Mapa Aberto 3D</div>
+        </div>
+        <div class="p-4 rounded-xl bg-charcoal-900/80 border border-white/5 backdrop-blur-sm">
+          <div class="font-display text-2xl text-olive-400 tracking-wider">120+</div>
+          <div class="text-xs font-mono text-zinc-400 uppercase mt-1">Itens de Loot</div>
+        </div>
+        <div class="p-4 rounded-xl bg-charcoal-900/80 border border-white/5 backdrop-blur-sm">
+          <div class="font-display text-2xl text-alert-amber tracking-wider">PC MODESTO</div>
+          <div class="text-xs font-mono text-zinc-400 uppercase mt-1">Otimização Leve</div>
+        </div>
+        <div class="p-4 rounded-xl bg-charcoal-900/80 border border-white/5 backdrop-blur-sm">
+          <div class="font-display text-2xl text-alert-red tracking-wider">SEM PAY-TO-WIN</div>
+          <div class="text-xs font-mono text-zinc-400 uppercase mt-1">Foco em Sobrevivência</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gradiente inferior para transição suave -->
+    <div class="absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-charcoal-950 to-transparent pointer-events-none"></div>
+  </section>
+
+  <!-- Seção Sobre -->
+  <section id="sobre" class="py-20 sm:py-24 px-4 sm:px-6 bg-charcoal-950 border-t border-white/5">
+    <div class="max-w-7xl mx-auto grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div>
+        <span class="font-mono text-xs uppercase tracking-[0.25em] text-alert-amber">// Relatório de Campo</span>
+        <h2 class="mt-3 font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white">
+          Não há resgate. Apenas o que você consegue carregar.
+        </h2>
+        <p class="mt-5 text-zinc-300 leading-relaxed text-base sm:text-lg">
+          Inspirado na tensão clássica de <strong class="text-white">DayZ</strong>, <strong class="text-white">ZONA ZERO</strong> coloca você em uma região rural e industrial isolada após um surto viral. Sem minimapa mágico ou marcadores brilhantes: você precisa se orientar pelo terreno, ler placas de estrada e escutar o ambiente ao redor.
+        </p>
+        <p class="mt-4 text-zinc-400 leading-relaxed">
+          O projeto está sendo desenvolvido com foco em <span class="text-olive-400 font-medium">desempenho real</span>, permitindo que jogadores com placas de vídeo mais simples ou PCs de geração anterior também tenham uma experiência fluida, imersiva e tensa.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3 text-xs font-mono">
+          <span class="px-3 py-1.5 rounded-lg bg-charcoal-850 border border-white/10 text-zinc-300">Ciclo Dia/Noite</span>
+          <span class="px-3 py-1.5 rounded-lg bg-charcoal-850 border border-white/10 text-zinc-300">Clima Dinâmico</span>
+          <span class="px-3 py-1.5 rounded-lg bg-charcoal-850 border border-white/10 text-zinc-300">Balística Realista</span>
+          <span class="px-3 py-1.5 rounded-lg bg-charcoal-850 border border-white/10 text-zinc-300">Interface Minimalista</span>
+        </div>
+      </div>
+
+      <!-- Painel Tático Visual -->
+      <div class="relative rounded-2xl bg-charcoal-900 border border-white/10 p-6 sm:p-8 overflow-hidden shadow-2xl">
+        <div class="absolute inset-0 tactical-grid opacity-50"></div>
+        <div class="relative z-10 space-y-5 font-mono text-xs sm:text-sm">
+          <div class="flex items-center justify-between border-b border-white/10 pb-3">
+            <span class="text-olive-400 font-bold tracking-widest">TERMINAL // STATUS DA ZONA</span>
+            <span class="px-2 py-0.5 rounded bg-alert-red/20 text-alert-red border border-alert-red/30">NÍVEL CRÍTICO</span>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-xl bg-charcoal-950/80 border border-white/5">
+              <div class="text-zinc-500 text-[11px]">TEMPERATURA</div>
+              <div class="text-lg text-white font-bold mt-1">07°C <span class="text-alert-amber text-xs">Chuva</span></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-charcoal-950/80 border border-white/5">
+              <div class="text-zinc-500 text-[11px]">SETOR ATUAL</div>
+              <div class="text-lg text-white font-bold mt-1">Krasno-04</div>
+            </div>
+          </div>
+          <div class="space-y-3 pt-2">
+            <div>
+              <div class="flex justify-between text-zinc-400 mb-1"><span>Integridade Física</span><span class="text-olive-400">84%</span></div>
+              <div class="h-2 rounded-full bg-charcoal-950 overflow-hidden"><div class="h-full w-[84%] bg-olive-500 rounded-full"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-zinc-400 mb-1"><span>Hidratação</span><span class="text-alert-amber">48%</span></div>
+              <div class="h-2 rounded-full bg-charcoal-950 overflow-hidden"><div class="h-full w-[48%] bg-alert-amber rounded-full"></div></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-zinc-400 mb-1"><span>Risco de Infecção</span><span class="text-alert-red">22%</span></div>
+              <div class="h-2 rounded-full bg-charcoal-950 overflow-hidden"><div class="h-full w-[22%] bg-alert-red rounded-full"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção Recursos Principais -->
+  <section id="recursos" class="py-20 sm:py-24 px-4 sm:px-6 bg-charcoal-900/60 border-t border-white/5">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <span class="font-mono text-xs uppercase tracking-[0.25em] text-olive-400">// Sistemas do Jogo</span>
+        <h2 class="mt-3 font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white">Recursos Principais</h2>
+        <p class="mt-4 text-zinc-400">Cada mecânica foi pensada para criar histórias de sobrevivência imprevisíveis em um mundo hostil.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Card 1 -->
+        <article class="group p-6 rounded-2xl bg-charcoal-900 border border-white/10 hover:border-olive-500/50 transition-all hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-olive-900/70 border border-olive-500/30 flex items-center justify-center text-olive-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl uppercase tracking-wide text-white mb-2">Mundo Aberto 3D</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Florestas densas, estradas rurais, bases militares abandonadas e galpões industriais exploráveis sem telas de carregamento.
+          </p>
+        </article>
+
+        <!-- Card 2 -->
+        <article class="group p-6 rounded-2xl bg-charcoal-900 border border-white/10 hover:border-olive-500/50 transition-all hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-olive-900/70 border border-olive-500/30 flex items-center justify-center text-alert-amber mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl uppercase tracking-wide text-white mb-2">Loot & Inventário</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Sistema em grade com limite de peso real. Gerencie mochilas, munição, armas, bandagens, latas de comida e ferramentas essenciais.
+          </p>
+        </article>
+
+        <!-- Card 3 -->
+        <article class="group p-6 rounded-2xl bg-charcoal-900 border border-white/10 hover:border-olive-500/50 transition-all hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-olive-900/70 border border-olive-500/30 flex items-center justify-center text-olive-400 mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl uppercase tracking-wide text-white mb-2">Sobrevivência Realista</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Fome, sede, temperatura corporal, umidade da chuva e sangramento afetam diretamente sua resistência e precisão ao atirar.
+          </p>
+        </article>
+
+        <!-- Card 4 -->
+        <article class="group p-6 rounded-2xl bg-charcoal-900 border border-white/10 hover:border-alert-red/50 transition-all hover:-translate-y-1">
+          <div class="w-12 h-12 rounded-xl bg-alert-red/15 border border-alert-red/30 flex items-center justify-center text-alert-red mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl uppercase tracking-wide text-white mb-2">Combate e Zumbis</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">
+            Infectados reagem a som e linha de visão. Use furtividade, armas corpo a corpo ou armamento de fogo sabendo que tiros atraem atenção.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção Download Interativa -->
+  <section id="download" class="py-20 sm:py-24 px-4 sm:px-6 bg-charcoal-950 border-t border-white/5 relative">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="font-mono text-xs uppercase tracking-[0.25em] text-alert-amber">// Central de Distribuição</span>
+        <h2 class="mt-3 font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white">Baixar ZONA ZERO</h2>
+        <p class="mt-3 text-zinc-400">Escolha o pacote ideal para o seu sistema Windows 64-bit e entre na Zona.</p>
+      </div>
+
+      <!-- Cards de Seleção de Versão -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Instalador .exe -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-charcoal-900 border border-olive-500/40 shadow-xl shadow-black/40 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-olive-900 text-olive-400 border border-olive-500/30 text-xs font-mono font-semibold">RECOMENDADO</span>
+              <span class="text-xs font-mono text-zinc-400">v0.1.0 Alpha</span>
+            </div>
+            <h3 class="font-display text-2xl text-white uppercase tracking-wide">Instalador Windows (.exe)</h3>
+            <p class="text-sm text-zinc-400 mt-2">Instalação assistida com criação de atalho na Área de Trabalho e verificação automática de bibliotecas DirectX/VC++.</p>
+            <div class="mt-5 grid grid-cols-2 gap-3 text-xs font-mono bg-charcoal-950/80 p-3.5 rounded-xl border border-white/5">
+              <div><span class="text-zinc-500 block">Tamanho</span><span class="text-zinc-200">1.82 GB</span></div>
+              <div><span class="text-zinc-500 block">Arquitetura</span><span class="text-zinc-200">Windows 64-bit</span></div>
+            </div>
+          </div>
+          <button data-variant="Instalador Windows (.exe)" data-file="ZonaZero_v0.1.0_Alpha_Setup.exe" class="start-download-btn mt-6 w-full py-3.5 rounded-xl bg-olive-700 hover:bg-olive-500 text-white font-semibold tracking-wide transition-colors border border-olive-400/30">
+            Baixar Instalador (.exe)
+          </button>
+        </div>
+
+        <!-- Arquivo .zip portátil -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-charcoal-900 border border-white/10 hover:border-white/25 transition-colors flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="px-3 py-1 rounded-full bg-charcoal-800 text-zinc-300 border border-white/10 text-xs font-mono">PORTÁTIL</span>
+              <span class="text-xs font-mono text-zinc-400">v0.1.0 Alpha</span>
+            </div>
+            <h3 class="font-display text-2xl text-white uppercase tracking-wide">Pacote Compactado (.zip)</h3>
+            <p class="text-sm text-zinc-400 mt-2">Sem instalação no registro do sistema. Ideal para extrair em qualquer pasta ou HD externo e rodar diretamente.</p>
+            <div class="mt-5 grid grid-cols-2 gap-3 text-xs font-mono bg-charcoal-950/80 p-3.5 rounded-xl border border-white/5">
+              <div><span class="text-zinc-500 block">Tamanho</span><span class="text-zinc-200">1.79 GB</span></div>
+              <div><span class="text-zinc-500 block">Arquitetura</span><span class="text-zinc-200">Windows 64-bit</span></div>
+            </div>
+          </div>
+          <button data-variant="Pacote Portátil (.zip)" data-file="ZonaZero_v0.1.0_Alpha_Portable.zip" class="start-download-btn mt-6 w-full py-3.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white font-semibold tracking-wide transition-colors border border-white/15">
+            Baixar Portátil (.zip)
+          </button>
+        </div>
+      </div>
+
+      <!-- Hash SHA-256 & Notas de Segurança -->
+      <div class="mt-8 p-5 sm:p-6 rounded-2xl bg-charcoal-900/80 border border-white/10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-xs font-mono text-zinc-400 uppercase tracking-wider">Verificação de Integridade (SHA-256)</div>
+          <button id="copy-hash-btn" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 border border-white/10 text-xs font-mono text-zinc-200 transition-colors">
+            Copiar Hash
+          </button>
+        </div>
+        <div id="sha256-value" class="mt-2.5 p-3 rounded-lg bg-charcoal-950 border border-white/5 font-mono text-[11px] sm:text-xs text-olive-400 break-all">
+          9f4b2c7d1a8e603f55b1c2d9a4e7780f12c9b3a4d5e6f708192a3b4c5d6e7f80
+        </div>
+        <p class="mt-3 text-xs text-zinc-400 leading-relaxed">
+          <strong class="text-alert-amber">Nota de segurança:</strong> Como se trata de uma build Alpha independente ainda sem certificado comercial EV, o Windows Defender SmartScreen pode exibir um aviso padrão. Sempre baixe apenas pela página oficial e confira o hash acima.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção Requisitos do Sistema -->
+  <section id="requisitos" class="py-20 sm:py-24 px-4 sm:px-6 bg-charcoal-900/60 border-t border-white/5">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="font-mono text-xs uppercase tracking-[0.25em] text-olive-400">// Desempenho Otimizado</span>
+        <h2 class="mt-3 font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white">Requisitos do Sistema</h2>
+        <p class="mt-3 text-zinc-400">Pensado para rodar bem tanto em PCs modestos quanto em máquinas atuais.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Mínimos -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-charcoal-900 border border-white/10">
+          <h3 class="font-display text-2xl uppercase tracking-wide text-zinc-200 mb-5 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-alert-amber"></span>
+            Mínimos <span class="text-xs font-mono text-zinc-500 ml-auto">(720p • Low • ~30–45 FPS)</span>
+          </h3>
+          <dl class="divide-y divide-white/5 text-sm">
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Sistema</dt><dd class="text-zinc-200 text-right">Windows 10 64-bit</dd></div>
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Processador</dt><dd class="text-zinc-200 text-right">Intel Core i5 (2ª/3ª geração) ou equivalente</dd></div>
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Memória RAM</dt><dd class="text-zinc-200 text-right">8 GB RAM</dd></div>
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Placa de Vídeo</dt><dd class="text-zinc-200 text-right">NVIDIA GT 730 2GB / Intel HD 4600 ou eq.</dd></div>
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Armazenamento</dt><dd class="text-zinc-200 text-right">4 GB de espaço livre (HD ou SSD)</dd></div>
+          </dl>
+        </div>
+
+        <!-- Recomendados -->
+        <div class="p-6 sm:p-7 rounded-2xl bg-charcoal-900 border border-olive-500/40">
+          <h3 class="font-display text-2xl uppercase tracking-wide text-white mb-5 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-olive-400"></span>
+            Recomendados <span class="text-xs font-mono text-olive-400 ml-auto">(1080p • Médio/Alto • 60+ FPS)</span>
+          </h3>
+          <dl class="divide-y divide-white/5 text-sm">
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Sistema</dt><dd class="text-zinc-100 text-right">Windows 10 / 11 64-bit</dd></div>
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Processador</dt><dd class="text-zinc-100 text-right">AMD Ryzen 5 / Intel Core i5 8ª gen+</dd></div>
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Memória RAM</dt><dd class="text-zinc-100 text-right">16 GB RAM</dd></div>
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Placa de Vídeo</dt><dd class="text-zinc-100 text-right">GTX 1050 Ti / RX 570 4GB ou superior</dd></div>
+            <div class="py-3 flex justify-between gap-4"><dt class="text-zinc-500">Armazenamento</dt><dd class="text-zinc-100 text-right">6 GB livres (SSD recomendado)</dd></div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Seção Notas de Atualização (Changelog) -->
+  <section id="atualizacoes" class="py-20 sm:py-24 px-4 sm:px-6 bg-charcoal-950 border-t border-white/5">
+    <div class="max-w-4xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="font-mono text-xs uppercase tracking-[0.25em] text-alert-amber">// Registro de Alterações</span>
+        <h2 class="mt-3 font-display text-3xl sm:text-5xl font-bold uppercase tracking-wide text-white">Notas de Atualização</h2>
+      </div>
+
+      <div class="space-y-6">
+        <article class="p-6 rounded-2xl bg-charcoal-900 border border-olive-500/30">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-display text-xl text-white tracking-wide">Build v0.1.0 Alpha</span>
+            <span class="font-mono text-xs px-2.5 py-1 rounded bg-olive-900/70 text-olive-400 border border-olive-500/30">Mais Recente</span>
+          </div>
+          <ul class="space-y-2 text-sm text-zinc-300 list-disc list-inside">
+            <li>Lançamento inicial da região jogável <strong class="text-white">Krasno-04</strong> com vilarejo, estrada principal e posto avançado.</li>
+            <li>Adicionado sistema básico de inventário com slots, consumo de água/comida e ataduras.</li>
+            <li>IA inicial de infectados com detecção por som de passos e disparos.</li>
+            <li>Predefinição gráfica <span class="text-olive-400 font-medium">Ultra-Leve</span> para GPUs antigas.</li>
+          </ul>
+        </article>
+
+        <article class="p-6 rounded-2xl bg-charcoal-900/70 border border-white/10">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="font-display text-xl text-zinc-200 tracking-wide">Build v0.0.4 Pré-Alpha</span>
+            <span class="font-mono text-xs text-zinc-500">Interno</span>
+          </div>
+          <ul class="space-y-2 text-sm text-zinc-400 list-disc list-inside">
+            <li>Testes de ciclo dia/noite e transição de neblina atmosférica.</li>
+            <li>Ajustes na física de colisão de portas e janelas exploráveis.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rodapé -->
+  <footer class="bg-charcoal-900 border-t border-white/10 py-10 px-4 sm:px-6">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-6">
+      <div class="text-center sm:text-left">
+        <span class="font-display text-xl tracking-[0.12em] font-bold text-white">ZONA <span class="text-olive-400">ZERO</span></span>
+        <p class="text-xs text-zinc-500 mt-1">© 2026 Projeto Zona Zero. Todos os direitos reservados. Build em desenvolvimento.</p>
+      </div>
+      <div class="flex items-center gap-4 text-sm font-medium">
+        <a href="#download" class="px-4 py-2 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 border border-white/10 text-zinc-200 transition-colors flex items-center gap-2">
+          <span>Discord</span>
+        </a>
+        <a href="#download" class="px-4 py-2 rounded-lg bg-charcoal-800 hover:bg-charcoal-700 border border-white/10 text-zinc-200 transition-colors flex items-center gap-2">
+          <span>YouTube</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal de Download Simulado -->
+  <div id="download-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-charcoal-900 border border-olive-500/40 p-6 sm:p-7 shadow-2xl">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <span class="font-mono text-[11px] uppercase tracking-widest text-olive-400">Preparando Transferência</span>
+          <h3 id="modal-title" class="font-display text-2xl text-white uppercase mt-1">Instalador Windows (.exe)</h3>
+        </div>
+        <button id="close-download-modal" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-charcoal-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <p id="modal-status-text" class="mt-4 text-sm text-zinc-300 leading-relaxed">
+        Alocando servidor mais próximo para a build <strong class="text-white">v0.1.0 Alpha</strong>...
+      </p>
+
+      <div class="mt-5">
+        <div class="flex justify-between text-xs font-mono text-zinc-400 mb-1.5">
+          <span id="modal-filename" class="truncate pr-2">ZonaZero_v0.1.0_Alpha_Setup.exe</span>
+          <span id="modal-percent">0%</span>
+        </div>
+        <div class="h-2.5 w-full rounded-full bg-charcoal-950 overflow-hidden border border-white/5">
+          <div id="modal-progress-bar" class="h-full w-0 bg-olive-500 transition-all duration-150"></div>
+        </div>
+      </div>
+
+      <div id="modal-complete-note" class="hidden mt-4 p-3 rounded-xl bg-olive-900/30 border border-olive-500/30 text-xs text-olive-200">
+        Pronto! Esta é uma simulação de landing page. Quando sua build estiver hospedada, basta conectar o link direto (.exe ou .zip) ao botão.
+      </div>
+
+      <button id="modal-ok-btn" class="mt-6 w-full py-2.5 rounded-xl bg-charcoal-800 hover:bg-charcoal-700 text-white text-sm font-medium border border-white/10 transition-colors">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Trailer / Detalhes -->
+  <div id="trailer-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+    <div class="w-full max-w-2xl rounded-2xl bg-charcoal-900 border border-white/15 overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/10">
+        <span class="font-display text-xl text-white tracking-wide uppercase">Teaser Oficial — ZONA ZERO</span>
+        <button id="close-trailer-modal" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-charcoal-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="aspect-video bg-charcoal-950 flex flex-col items-center justify-center p-6 text-center tactical-grid">
+        <div class="w-16 h-16 rounded-full bg-alert-amber/15 border border-alert-amber/40 flex items-center justify-center text-alert-amber mb-4">
+          <svg class="w-8 h-8 ml-1" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <h4 class="font-display text-2xl text-white uppercase tracking-wide">Gameplay Trailer em Produção</h4>
+        <p class="mt-2 max-w-md text-sm text-zinc-400">
+          O vídeo oficial capturado na build v0.1.0 Alpha será incorporado aqui em breve. Enquanto isso, confira os requisitos e prepare seu equipamento.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de Notificação -->
+  <div id="toast" class="hidden fixed bottom-6 right-6 z-[110] px-4 py-3 rounded-xl bg-charcoal-850 border border-olive-500/40 text-sm text-white shadow-2xl font-mono">
+    Hash SHA-256 copiado!
+  </div>
+
+  <script>
+    // Menu Mobile
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Partículas de cinza/brasa sutis no Hero
+    const ashContainer = document.getElementById('ash-container');
+    for (let i = 0; i < 22; i++) {
+      const p = document.createElement('span');
+      p.className = 'ash-particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.bottom = (-10 + Math.random() * 35) + '%';
+      p.style.animationDuration = (6 + Math.random() * 8) + 's';
+      p.style.animationDelay = (Math.random() * 6) + 's';
+      p.style.transform = `scale(${0.6 + Math.random() * 1.1})`;
+      ashContainer.appendChild(p);
+    }
+
+    // Canvas de horizonte tático no fundo do Hero
+    const canvas = document.getElementById('hero-canvas');
+    const ctx = canvas.getContext('2d');
+    function drawHeroAtmosphere() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Silhueta de montanhas/ruínas ao fundo
+      ctx.fillStyle = 'rgba(18, 22, 18, 0.85)';
+      ctx.beginPath();
+      ctx.moveTo(0, canvas.height);
+      const steps = 18;
+      for (let i = 0; i <= steps; i++) {
+        const x = (canvas.width / steps) * i;
+        const y = canvas.height * 0.72 + Math.sin(i * 0.9) * 38 + Math.cos(i * 1.8) * 18;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(canvas.width, canvas.height);
+      ctx.closePath();
+      ctx.fill();
+
+      // Mira de radar muito sutil no centro
+      const cx = canvas.width / 2;
+      const cy = canvas.height * 0.45;
+      ctx.strokeStyle = 'rgba(127, 153, 95, 0.12)';
+      ctx.lineWidth = 1;
+      [140, 240, 360].forEach(r => {
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    }
+    window.addEventListener('load', drawHeroAtmosphere);
+    window.addEventListener('resize', drawHeroAtmosphere);
+
+    // Modal de Download Simulado
+    const downloadModal = document.getElementById('download-modal');
+    const modalTitle = document.getElementById('modal-title');
+    const modalFilename = document.getElementById('modal-filename');
+    const modalPercent = document.getElementById('modal-percent');
+    const modalProgressBar = document.getElementById('modal-progress-bar');
+    const modalStatusText = document.getElementById('modal-status-text');
+    const modalCompleteNote = document.getElementById('modal-complete-note');
+    let progressTimer = null;
+
+    function openDownloadModal(variant, filename) {
+      if (progressTimer) clearInterval(progressTimer);
+      modalTitle.textContent = variant;
+      modalFilename.textContent = filename;
+      modalPercent.textContent = '0%';
+      modalProgressBar.style.width = '0%';
+      modalStatusText.innerHTML = 'Alocando servidor mais próximo para a build <strong class="text-white">v0.1.0 Alpha</strong>...';
+      modalCompleteNote.classList.add('hidden');
+      downloadModal.classList.remove('hidden');
+
+      let pct = 0;
+      progressTimer = setInterval(() => {
+        pct += Math.floor(Math.random() * 14) + 6;
+        if (pct >= 100) {
+          pct = 100;
+          clearInterval(progressTimer);
+          modalStatusText.innerHTML = 'Pacote verificado! <strong class="text-olive-400">Download simulado concluído.</strong>';
+          modalCompleteNote.classList.remove('hidden');
+        }
+        modalPercent.textContent = pct + '%';
+        modalProgressBar.style.width = pct + '%';
+      }, 180);
+    }
+
+    document.querySelectorAll('.start-download-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        openDownloadModal(btn.dataset.variant, btn.dataset.file);
+      });
+    });
+
+    function closeDownloadModal() {
+      if (progressTimer) clearInterval(progressTimer);
+      downloadModal.classList.add('hidden');
+    }
+    document.getElementById('close-download-modal').addEventListener('click', closeDownloadModal);
+    document.getElementById('modal-ok-btn').addEventListener('click', closeDownloadModal);
+    downloadModal.addEventListener('click', (e) => { if (e.target === downloadModal) closeDownloadModal(); });
+
+    // Modal Trailer
+    const trailerModal = document.getElementById('trailer-modal');
+    document.getElementById('open-trailer-btn').addEventListener('click', () => trailerModal.classList.remove('hidden'));
+    document.getElementById('close-trailer-modal').addEventListener('click', () => trailerModal.classList.add('hidden'));
+    trailerModal.addEventListener('click', (e) => { if (e.target === trailerModal) trailerModal.classList.add('hidden'); });
+
+    // Copiar Hash SHA-256
+    const copyHashBtn = document.getElementById('copy-hash-btn');
+    const toast = document.getElementById('toast');
+    copyHashBtn.addEventListener('click', () => {
+      const text = document.getElementById('sha256-value').textContent.trim();
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2400);
+    });
+  </script>
+</body>
+</html>
